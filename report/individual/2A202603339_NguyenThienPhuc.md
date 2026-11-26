@@ -2,15 +2,15 @@
 
 > Sao chép file này thành `report/individual/<MSSV>_<HoTen>.md` (không dấu), ví dụ `2A20260000_NguyenVanAn.md`.
 
-- Mã học viên dùng với `--student`: `<ID>`
-- `seed_tag` trong `frames_A.txt`: `<...>`
+- Mã học viên dùng với `--student`: `2A202603339`
+- `seed_tag` trong `frames_A.txt`: `82ac3100fd`
 
 ## 1. Dự đoán trước sweep (bước 5b)
 
 Ghi **trước** khi chạy `scripts/pp_sweep.py`, rồi commit và push ngay (lịch sử commit là bằng chứng thời điểm viết). Không sửa phần này sau khi có kết quả.
 
-- Tham số tôi nghĩ giảm công sửa nhiều nhất: ...
-- Vì sao (nhìn ảnh BEV tập A: box thừa nhiều hay box sót nhiều?): ...
+- Tham số tôi nghĩ giảm công sửa nhiều nhất: `score_thr` (tăng từ mặc định `0.1` lên khoảng `0.3`–`0.4`), kết hợp với `min_points` (tăng từ `0` lên `5`–`10`).
+- Vì sao (nhìn ảnh BEV tập A: box thừa nhiều hay box sót nhiều?): Quan sát 3 ảnh BEV và camera tập A (`s01f44` có 43 cuboid, `s02f03` có 25 cuboid, `s04f32` có 19 cuboid), **box thừa (false positive) rất nhiều**: hàng loạt box Car (đỏ) và Cyclist (xanh lá) xuất hiện nhầm trên bụi cây, hàng rào dải phân cách, vỉa hè hai bên đường và các mảnh box nhỏ đè lên thân xe buýt (`s02f03`), do ngưỡng mặc định `score_thr=0.1` và `min_points=0` quá thấp. Dù chi phí thêm box sót (`1.0`) cao hơn xóa box thừa (`0.3`), lượng box thừa ở đây áp đảo nên việc tăng `score_thr` (và `min_points`) để lọc các dự đoán độ tin cậy thấp / ít điểm LiDAR sẽ giảm đáng kể số thao tác xóa và sửa.
 
 ## 2. Tập A: sửa tay và tune
 
